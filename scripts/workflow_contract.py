@@ -264,18 +264,86 @@ def canary_workflow(document):
     return document
 
 
+PAGES_ACTIONS = re.compile(
+    r"^actions/(?:checkout|setup-node|configure-pages|upload-pages-artifact|deploy-pages)"
+    r"@v[0-9]+(?:\.[0-9]+)?$")
+
+
+def pages_workflow(document):
+    """Optional GitHub Pages deploy: public site only, no credentials, pinned actions."""
+    require(document.get("name") == "Pages", "pages workflow name changed")
+    trigger = document.get("on")
+    require(isinstance(trigger, dict) and trigger
+            and set(trigger) <= {"push", "workflow_dispatch"},
+            "pages workflow triggers must be push and/or workflow_dispatch")
+    push = trigger.get("push")
+    if push is not None:
+        require(isinstance(push, dict) and set(push) <= {"branches", "paths"}
+                and push.get("branches") == ["main"],
+                "pages workflow may only deploy pushes to main")
+        paths = push.get("paths")
+        if paths is not None:
+            require(isinstance(paths, list) and paths and all(
+                isinstance(path, str) and (path == ".github/workflows/pages.yml"
+                                           or path.startswith("site/"))
+                for path in paths), "pages workflow paths must stay inside site/")
+    require("secrets." not in json.dumps(document)
+            and not any("secrets" in job for job in document.get("jobs", {}).values()),
+            "the pages workflow consumes no credential")
+    permissions = document.get("permissions")
+    require(isinstance(permissions, dict)
+            and permissions.get("contents") == "read"
+            and permissions.get("pages") == "write"
+            and permissions.get("id-token") == "write"
+            and set(permissions) <= {"contents", "pages", "id-token"},
+            "pages workflow permissions must be contents:read, pages:write, id-token:write")
+    jobs = document.get("jobs")
+    require(isinstance(jobs, dict) and set(jobs) == {"build", "deploy"},
+            "pages workflow requires exactly build and deploy jobs")
+    deploy = jobs["deploy"]
+    require(deploy.get("needs") in ("build", ["build"]), "deploy must need build")
+    environment = deploy.get("environment")
+    require(environment == "github-pages" or environment == {"name": "github-pages"},
+            "deploy must target the github-pages environment")
+    job_permissions = deploy.get("permissions")
+    require(isinstance(job_permissions, dict)
+            and job_permissions.get("pages") == "write"
+            and job_permissions.get("id-token") == "write"
+            and set(job_permissions) <= {"contents", "pages", "id-token"},
+            "deploy job permissions must stay within pages/id-token")
+    uses = []
+    for job in jobs.values():
+        require("continue-on-error" not in job, "job failure bypass prohibited")
+        for step in job.get("steps", []):
+            require("continue-on-error" not in step, "step failure bypass prohibited")
+            if "uses" in step:
+                uses.append(step["uses"])
+    require(uses and all(isinstance(use, str) and PAGES_ACTIONS.fullmatch(use)
+                         for use in uses),
+            "pages workflow may only use pinned official Pages actions")
+    require(any(use.startswith("actions/upload-pages-artifact@") for use in uses)
+            and any(use.startswith("actions/deploy-pages@") for use in uses),
+            "pages workflow must upload the artifact and deploy it")
+    return document
+
+
 def validate(root=ROOT):
     root = Path(root).resolve()
     configuration(root)
     folder = root / ".github/workflows"
     require(folder.is_dir() and not folder.is_symlink(), "missing workflow directory")
-    require({p.name for p in folder.iterdir()} == {
-        "ci.yml", "bump-version.yml", "build.yml", "windows-signing.yml"},
-        "exactly ci.yml, bump-version.yml, build.yml and windows-signing.yml are required")
+    names = {p.name for p in folder.iterdir()}
+    require({"ci.yml", "bump-version.yml", "build.yml", "windows-signing.yml"} <= names
+            and names <= {"ci.yml", "bump-version.yml", "build.yml",
+                          "windows-signing.yml", "pages.yml"},
+            "exactly ci.yml, bump-version.yml, build.yml and windows-signing.yml are required"
+            " (pages.yml is the only permitted addition)")
     documents = {name: yaml_document(regular(root, ".github/workflows/" + name + ".yml"))
                  for name in ("ci", "bump-version", "build")}
     ci, bump, build = documents["ci"], documents["bump-version"], documents["build"]
     canary_workflow(yaml_document(regular(root, ".github/workflows/windows-signing.yml")))
+    if "pages.yml" in names:
+        pages_workflow(yaml_document(regular(root, ".github/workflows/pages.yml")))
     require(ci.get("name") == "CI" and bump.get("name") == "Bump version"
             and build.get("name") == "Build", "workflow names must be CI/Bump version/Build")
     ci_trigger = ci.get("on")

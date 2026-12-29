@@ -88,6 +88,33 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "names"):
             workflow_contract.validate(self.root)
 
+    def test_pages_workflow_variants_are_rejected(self):
+        original = (self.root / ".github/workflows/pages.yml").read_text()
+        path = self.root / ".github/workflows/pages.yml"
+        for label, action, pattern in (
+            ("environment", lambda d: d["jobs"]["deploy"].update(environment="production"),
+             "github-pages"),
+            ("foreign action", lambda d: d["jobs"]["build"]["steps"].append(
+                {"uses": "actions/evil@v1"}), "Pages actions"),
+            ("extra job", lambda d: d["jobs"].update(extra={"runs-on": "ubuntu-latest"}),
+             "build and deploy"),
+            ("push branch", lambda d: d["on"].update(push={"branches": ["dev"]}),
+             "pushes to main"),
+        ):
+            with self.subTest(label=label):
+                document = self.document("pages")
+                action(document)
+                path.write_text(yaml.safe_dump(document, sort_keys=False))
+                with self.assertRaisesRegex(ValueError, pattern):
+                    workflow_contract.validate(self.root)
+                path.write_text(original)
+
+    def test_pages_workflow_consumes_no_secrets(self):
+        self.mutate("pages", lambda d: d["jobs"]["deploy"]["steps"][0].update(
+            env={"TOKEN": "${{ secrets.PAGES_TOKEN }}"}))
+        with self.assertRaisesRegex(ValueError, "no credential"):
+            workflow_contract.validate(self.root)
+
     def test_duplicate_yaml_and_configuration_keys_are_rejected(self):
         path = self.root / ".github/workflows/ci.yml"
         text = path.read_text()
