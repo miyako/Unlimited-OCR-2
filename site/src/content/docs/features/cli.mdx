@@ -1,0 +1,98 @@
+---
+title: The unlimitedocr2 CLI
+description: "The standalone unlimitedocr2 executable: parse single images, ordered documents and batches, inspect model manifests, and consume a versioned JSONL event stream."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/cli.jpg';
+
+<Image src={art} alt="Abstract art: a document page dissolving into a flowing stream of glowing scanned line patterns." loading="lazy" />
+
+`unlimitedocr2` is a single self-contained executable per platform — the C++
+engine layer, the Rust tokenizer and the upstream native engine (Metal backend on
+macOS) are all compiled in. It needs no runtime, no server and no API key.
+
+## Commands
+
+```sh
+unlimitedocr2 --version
+unlimitedocr2 --help
+unlimitedocr2 inspect --model-manifest PATH
+unlimitedocr2 parse (--request PATH | --image PATH) --model PATH --tokenizer PATH [options]
+unlimitedocr2 parse-pages --request PATH --model PATH --tokenizer PATH [options]
+unlimitedocr2 batch --input PATH --output PATH --model PATH --tokenizer PATH [options]
+```
+
+| Command | What it does |
+| --- | --- |
+| `inspect` | Reports model compatibility metadata from a manifest — family, quantization, capabilities, pinned upstream revision — without loading weights. |
+| `parse` | Recognizes a single image (`--image`) or a JSONL request (`--request`, or stdin) and emits the document result. |
+| `parse-pages` | Runs an ordered multi-page document request, streaming page results as they complete. |
+| `batch` | Processes every image in an input folder and writes one JSONL result file to `--output`. |
+
+## Options
+
+| Option | Meaning |
+| --- | --- |
+| `--model PATH` | `.uocr` checkpoint (required for processing). |
+| `--tokenizer PATH` | Directory containing `tokenizer.json`, or the file itself (required). |
+| `--model-manifest PATH` | Optional compatibility manifest; its quantization must agree with `--quantization`. |
+| `--quantization Q` | `fp16`, `q8` or `q4` — must agree with the manifest when one is given. |
+| `--request PATH` | JSONL request file (`-` for stdin). |
+| `--output-format F` | `jsonl` (default) or `markdown`. |
+
+## The JSONL protocol
+
+Processing commands write one JSON object per line to stdout:
+
+```json
+{"type":"request_started","request_id":"…"}
+{"type":"page_completed","page":1,"text":"…","markdown":"…"}
+{"type":"document_completed","pages":1}
+{"type":"request_completed","ok":true}
+```
+
+`page_completed` events carry the recognized text and converted markdown per
+page; `document_completed` summarizes the document. Diagnostics and argument
+errors go to stderr as JSON, so stdout stays machine-readable.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | CLI or argument error |
+| 2 | Invalid request |
+| 3 | Model load or manifest failure |
+| 4 | Tokenizer failure |
+| 5 | Image decode failure |
+| 6 | Inference failure |
+
+## Platforms
+
+- **macOS**: universal binary (Apple silicon and Intel); inference runs on the
+  Metal GPU backend.
+- **Windows x64**: the same CLI cross-compiled; the upstream engine's CPU
+  backend is diagnostic-only today, so real inference currently requires
+  macOS.
+
+## Examples
+
+Single page:
+
+```sh
+unlimitedocr2 parse --image scan.png \
+  --model unlimited-ocr-v2-mixed-q4.uocr \
+  --tokenizer models/hf/v2
+```
+
+A multi-page request file (`request.jsonl`) through `parse-pages`:
+
+```sh
+unlimitedocr2 parse-pages --request request.jsonl \
+  --model unlimited-ocr-v2-mixed-q4.uocr \
+  --tokenizer models/hf/v2 > result.jsonl
+```
+
+See the repository's `component/Unlimited-OCR-2/Resources/examples/` for a ready
+request file and a wrapper script.

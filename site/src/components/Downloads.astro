@@ -1,0 +1,28 @@
+---
+// The download options: the release package, and the models (downloaded separately).
+import Icon from './Icon.astro';
+import { href } from './url';
+import data from '../generated/site.json';
+---
+<div class="ct-grid">
+  <a class="ct-card" href={data.release}>
+    <span class="ct-icon"><Icon name="download" /></span>
+    <h3>{data.releaseVersion ? `Unlimited-OCR-2 ${data.releaseVersion}` : 'Unlimited-OCR-2, latest release'}</h3>
+    <p>The 4D component as a ZIP, plus a signed and notarized DMG on macOS releases. The package
+    bundles the <code>unlimitedocr2</code> CLI for macOS and Windows.
+    {data.releaseVersion !== data.version && <>Version {data.version} is in preparation.</>}</p>
+  </a>
+  <a class="ct-card" href={href('docs/models/')}>
+    <span class="ct-icon"><Icon name="database" /></span>
+    <h3>Model weights</h3>
+    <p>Not redistributed with the plugin. Download the pinned Hugging Face snapshots and convert
+    them to <code>.uocr</code> with the documented procedure — or reuse the converted files the
+    component's manifests describe.</p>
+  </a>
+  <a class="ct-card" href={`${data.github}/releases`}>
+    <span class="ct-icon"><Icon name="github" /></span>
+    <h3>Source and releases</h3>
+    <p>The component source, the C++ CLI and engine, build scripts and CI live on GitHub.
+    Releases carry SHA-256 checksums and build provenance.</p>
+  </a>
+</div>

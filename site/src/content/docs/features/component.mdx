@@ -1,0 +1,68 @@
+---
+title: The 4D component
+description: "cs.UnlimitedOCR2.OCR — the Unlimited-OCR-2 component for 4D: recognize images, inspect models and read the CLI version, all through the bundled unlimitedocr2 binary."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/component.jpg';
+
+<Image src={art} alt="Abstract art: translucent panels assembling into a structured block, one glowing teal." loading="lazy" />
+
+The `Unlimited-OCR-2` component wraps the `unlimitedocr2` CLI as a 4D class. The
+component package (`Unlimited-OCR-2.zip`) ships the CLI under
+`Resources/bin/macOS/` (universal) and `Resources/bin/Windows/`, so a 4D
+application gets OCR without bundling a second runtime.
+
+## Installing
+
+Install `Unlimited-OCR-2.zip` through the 4D Dependency manager, or unpack the
+`.4dbase` into your host project's `Components/` folder. The Dependency manager
+resolves `miyako/Unlimited-OCR-2` at the version pinned in the project's
+`dependencies.json`.
+
+## The `OCR` class
+
+Namespace `UnlimitedOCR2`, class `OCR`:
+
+```4d
+var $tool : cs.UnlimitedOCR2.OCR
+$tool:=cs.UnlimitedOCR2.OCR.new()   // macOS; pass "Windows-x64" on Windows
+```
+
+| Method | Signature | Returns |
+| --- | --- | --- |
+| `recognize` | `(imagePath; modelPath; tokenizerPath)` | `{status, document, events}` — runs `parse --image` and decodes the JSONL stream. `document` carries `raw_text`, `markdown` and `pages_completed`. |
+| `inspect` | `(manifestPath)` | Model compatibility metadata, decoded from `inspect` output. |
+| `version` | `()` | The bundled CLI's version string. |
+
+Every call returns a result object; check `.ok` (or the equivalent status
+field) before reading `.value`.
+
+```4d
+$result:=$tool.recognize("/documents/page-001.png";
+                         "/models/unlimited-ocr-v2-mixed-q4.uocr";
+                         "/models/tokenizer-v2")
+If ($result.ok)
+  // $result.value.document.markdown
+End if
+```
+
+## How it works
+
+The class speaks the component's generic `_CLI`/`_Process`/`_Protocol` contract:
+it locates the platform binary, builds the argument vector, runs the process,
+and decodes the JSONL event stream into structured values. Exit codes map to
+statuses, so a missing model or a bad image surfaces as a failed result rather
+than a crash.
+
+## Requirements
+
+- macOS (Apple silicon or Intel) or Windows x64.
+- A `.uocr` model file and a tokenizer directory — see
+  [Models and formats](../models/) and the synced
+  [MODELS.md](../../docs/models/) for download and conversion.
+- Real inference currently requires macOS (Metal); the Windows build links and
+  runs but the upstream CPU backend is diagnostic-only.
+
+The class reference is generated from the repository under
+[Classes](../../docs/classes/ocr/).

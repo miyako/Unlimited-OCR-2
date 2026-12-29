@@ -14,3 +14,12 @@ component/*/Resources/bin/
 .DS_Store
 .tools/
 .initialize-*/
+
+# Local model weights and converted checkpoints (never committed)
+models/hf/
+models/uocr/
+*.uocr
+*.uocr.tmp
+tooling/compiler/Project/DerivedData/
+tooling/compiler/Project/Sources/catalog.4DCatalog
+engine/tokenizer/target/

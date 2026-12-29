@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "unlimited-ocr-v2",
+  "display_name": "Baidu Unlimited-OCR-2",
+  "family": "unlimited-ocr",
+  "model_version": "2",
+  "upstream": {
+    "repository": "baidu/Unlimited-OCR-2",
+    "revision": "c14071b549f4fcab10909f3c4acc6a2edb366947",
+    "license": "MIT"
+  },
+  "architecture": {
+    "type": "unlimited-ocr-v2",
+    "vision_encoder": true,
+    "sparse_reference_attention": true,
+    "page_marker": "<PAGE>",
+    "page_token_id": 128827
+  },
+  "quantization": {
+    "format": "mixed-q4",
+    "supported": ["q4", "q8"],
+    "default": "q4"
+  },
+  "files": {
+    "weights": {
+      "path": "../uocr/unlimited-ocr-v2-mixed-q4.uocr",
+      "required": true,
+      "sha256": "cd4f3f99a18a045d225a35c98c7b7f91b82d8ebf77c444a6e99c6ee9472a47d7"
+    },
+    "tokenizer": {
+      "directory": "../hf/v2",
+      "required": true
+    },
+    "configuration": {
+      "path": "../hf/v2/config.json",
+      "required": true
+    }
+  },
+  "capabilities": {
+    "single_page": true,
+    "base": true,
+    "gundam": true,
+    "multi_page_base": true,
+    "multi_page_gundam": false,
+    "streaming_base": true,
+    "pdf": false
+  },
+  "qualification": {
+    "status": "experimental",
+    "upstream_parity": false,
+    "native_memory_bound": "configuration-dependent"
+  }
+}

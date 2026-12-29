@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import heroArt from '../assets/art/hero.jpg';
+import Icon from './Icon.astro';
+import { href } from './url';
+import data from '../generated/site.json';
+---
+
+<section class="hero ct-bleed" aria-labelledby="hero-title">
+  <Image src={heroArt} alt="" class="bg" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="ct-inner grid">
+    <div class="copy">
+      <span class="ct-eyebrow">Unlimited OCR{data.releaseVersion ? ` ${data.releaseVersion}` : ''} · macOS and Windows</span>
+      <h1 id="hero-title">Document OCR,<br /> <span>offline and scriptable.</span></h1>
+      <p class="sub">
+        <code>unlimitedocr2</code> turns scans and page images into markdown on your own machine —
+        no cloud, no API key. The same engine is wrapped as the <code>OCR</code> class in a 4D
+        component, with a JSONL protocol that pipes cleanly between processes.
+      </p>
+      <div class="ct-actions">
+        <a class="ct-btn ct-btn-primary" href={data.release}><Icon name="download" /> {data.releaseVersion ? `Download v${data.releaseVersion}` : 'Download the latest release'}</a>
+        <a class="ct-btn ct-btn-secondary on-dark" href={href('docs/')}><Icon name="book" /> Read the docs</a>
+      </div>
+      <ul class="badges" aria-label="Platforms">
+        <li>macOS universal (Apple silicon and Intel)</li>
+        <li>Windows x64</li>
+        <li>Runs fully offline</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    color: #f4f5fb;
+    background: #101820;
+    overflow: hidden;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
+    margin-top: -1.5rem;
+    isolation: isolate;
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 50%;
+    z-index: -1;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(12 20 26 / 0.92) 0%, rgb(12 20 26 / 0.6) 55%, rgb(12 20 26 / 0.25) 100%);
+  }
+  .grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+    grid-template-columns: 1fr;
+  }
+  .ct-eyebrow { color: #7dd3c0; }
+  h1 {
+    font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    margin: 0 0 1.25rem;
+    color: #ffffff;
+  }
+  h1 span {
+    background: linear-gradient(90deg, #7dd3c0, #a5b4fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { font-size: clamp(1rem, 1.5vw, 1.15rem); color: #d4dbe2; max-width: 36rem; margin: 0; }
+  .sub code { background: rgb(255 255 255 / 0.1); color: #fff; padding: 0.05em 0.35em; border-radius: 0.3em; }
+  .on-dark { color: #ffffff !important; border-color: rgb(255 255 255 / 0.35); }
+  .on-dark:hover { border-color: #ffffff; }
+  .badges {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .badges li {
+    margin: 0;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    color: #e5ebf0;
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+title: Download
+description: "Download the Unlimited-OCR-2 component and CLI for macOS and Windows, and get the model weights from Hugging Face."
+---
+
+import Downloads from '../../components/Downloads.astro';
+import data from '../../generated/site.json';
+
+<Downloads />
+
+## What is in a release
+
+Each release on GitHub carries:
+
+- `Unlimited-OCR-2.zip`: the 4D component (`.4dbase`) with the bundled
+  `unlimitedocr2` CLI for macOS (universal) and Windows x64.
+- `Unlimited-OCR-2.dmg` on macOS releases, signed and notarized by Apple.
+- `SHA256SUMS` and build provenance records.
+
+Check the downloaded file against `SHA256SUMS` before installing:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
+
+## Installing the component
+
+1. Install `Unlimited-OCR-2.zip` through the 4D Dependency manager, or unpack the
+   `.4dbase` into your host project's `Components/` folder.
+2. Restart 4D. The `cs.UnlimitedOCR2.OCR` class is then available.
+
+## Using the CLI standalone
+
+The same `unlimitedocr2` binary inside the package can be run directly —
+`Resources/bin/macOS/unlimitedocr2` on macOS. It needs a `.uocr` model and a
+tokenizer directory; see [Models and formats](../features/models/) and
+[MODELS.md](../docs/models/) for where to get them.
+
+## Requirements
+
+- macOS on Apple silicon or Intel, or Windows x64.
+- Model weights downloaded separately from Hugging Face (never bundled).
+- Real inference currently requires macOS; the Windows CLI build is provided
+  for packaging parity while the upstream CPU backend matures.
+
+## Earlier versions and source
+
+All releases are on <a href={`${data.github}/releases`}>GitHub Releases</a>. To
+build from source, follow the <a href={`${data.github}#building`}>README</a>.

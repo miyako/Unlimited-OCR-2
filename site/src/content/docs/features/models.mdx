@@ -1,0 +1,43 @@
+---
+title: Models and formats
+description: "Unlimited-OCR v1 and v2 models, .uocr checkpoints, quantization profiles and the Hugging Face download and conversion procedure."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/models.jpg';
+
+<Image src={art} alt="Abstract art: stacked translucent document pages with glowing scanned line patterns." loading="lazy" />
+
+Unlimited OCR supports two model generations, each pinned to an immutable
+Hugging Face revision in `models/manifests/`:
+
+| Manifest | Upstream repo | Revision | Profile |
+| --- | --- | --- | --- |
+| `unlimited-ocr-v1` | `baidu/Unlimited-OCR` | `07dea832` | `fp16` |
+| `unlimited-ocr-v2` | `baidu/Unlimited-OCR-2` | `c14071b5` | `mixed-q4` |
+
+## `.uocr` checkpoints
+
+The CLI and component consume converted `.uocr` files, not raw safetensors.
+Conversion runs the upstream `uocr-convert` tool (in `engine/upstream/`) over
+the Hugging Face snapshot; the full procedure — Python environment, exact
+commands, `--relaxed-validation` and SHA-256 verification — is in
+[MODELS.md](../../docs/models/).
+
+Quantization profiles: `fp16` for v1, `mixed-q4` (with `mixed-q8_0` available)
+for v2. The manifest's `quantization.format` must agree with the `--quantization`
+option; the CLI refuses mismatches rather than guessing from a filename.
+
+## Multi-page and streaming
+
+v2 supports ordered multi-page documents and streaming generation (`parse-pages`,
+`batch`, and `<PAGE>` markers); v1 is single-page. Manifest `capabilities` record
+this per model — `inspect` reports it without loading weights.
+
+## Licensing
+
+Model weights are **not** redistributed by this repository or the component
+package. Download them from Hugging Face yourself and observe each repository's
+license; upstream notices are collected under
+`component/Unlimited-OCR-2/Resources/licenses/` at packaging time. See
+[MODELS.md](../../docs/models/) for the licensing note and pinned revisions.

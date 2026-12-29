@@ -3,19 +3,25 @@
   "feature": {
     "casesPath": "/cases",
     "cases": [
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, world!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, world!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, path with spaces!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, path with spaces!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, quote \\\" and \\\\ slash!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, quote \" and \\ slash!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, line\\nbreak!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, line\nbreak!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, 日本語!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, 日本語!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, $() ; & % !!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, $() ; & % !!"}}
+      {"stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "version": "0.1.0"}}
     ],
     "assertions": [
       {"path": "/invalid/ok", "equals": false},
-      {"path": "/invalid/exitCode", "equals": 2},
+      {"path": "/invalid/exitCode", "equals": 1},
       {"path": "/invalid/stdout", "equals": ""},
-      {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"expected greet --name <non-empty UTF-8 name> or --version\"}}\n"},
+      {"path": "/invalid/stderr", "equals": "{\"error\":{\"code\":\"invalid_arguments\",\"message\":\"parse requires --request or --image\",\"retryable\":false},\"protocol\":1}\n"},
       {"path": "/invalid/error/code", "equals": "cli_error"},
+      {"path": "/inspect/ok", "equals": true},
+      {"path": "/inspect/exitCode", "equals": 0},
+      {"path": "/inspect/stderr", "equals": ""},
+      {"path": "/inspect/value/id", "equals": "unlimited-ocr-v1-fixture"},
+      {"path": "/inspect/value/family", "equals": "unlimited-ocr-v1"},
+      {"path": "/inspect/value/quantization", "equals": "fp16"},
+      {"path": "/missingModel/ok", "equals": false},
+      {"path": "/missingModel/exitCode", "equals": 4},
+      {"path": "/missingModel/error/code", "equals": "cli_error"},
+      {"path": "/eventsInvalid/ok", "equals": false},
+      {"path": "/eventsInvalid/error/code", "equals": "invalid_protocol"},
       {"path": "/version/ok", "equals": true},
       {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"},
       {"path": "/version/stderr", "equals": ""},
@@ -34,10 +40,10 @@
         {"path": "/error/message", "equals": "Unsupported CLI protocol version"},
         {"path": "/value", "absent": true}
       ]},
-      {"path": "/protocolTypes/0/stdout", "equals": "{\"protocol\":true,\"message\":\"invalid\"}"},
-      {"path": "/protocolTypes/1/stdout", "equals": "{\"protocol\":false,\"message\":\"invalid\"}"},
+      {"path": "/protocolTypes/0/stdout", "equals": "{\"protocol\":true,\"version\":\"invalid\"}"},
+      {"path": "/protocolTypes/1/stdout", "equals": "{\"protocol\":false,\"version\":\"invalid\"}"},
       {"path": "/protocolNull/ok", "equals": false},
-      {"path": "/protocolNull/stdout", "equals": "{\"protocol\":null,\"message\":\"invalid\"}"},
+      {"path": "/protocolNull/stdout", "equals": "{\"protocol\":null,\"version\":\"invalid\"}"},
       {"path": "/protocolNull/stderr", "equals": ""},
       {"path": "/protocolNull/exitCode", "equals": 0},
       {"path": "/protocolNull/error/code", "equals": "invalid_protocol"},
@@ -59,9 +65,13 @@
     ]
   },
   "execution": {
-    "successPaths": ["/fileArgument", "/folderArgument", "/renamedExecutable"],
+    "successPaths": ["/fileArgument", "/renamedExecutable"],
     "assertions": [
       {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0}},
+      {"path": "/fileArgument/ok", "equals": true},
+      {"path": "/fileArgument/exitCode", "equals": 0},
+      {"path": "/folderArgument/ok", "equals": false},
+      {"path": "/folderArgument/exitCode", "equals": 3},
       {"path": "/missing/ok", "equals": false},
       {"path": "/missing/error/code", "equals": "missing_executable"},
       {"path": "/missing/exitCode", "absent": true},

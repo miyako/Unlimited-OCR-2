@@ -1,0 +1,142 @@
+---
+title: Unlimited OCR — document OCR for 4D, offline and scriptable
+description: "Document OCR that runs on your own machine: the unlimitedocr2 CLI and the Unlimited-OCR 4D component, powered by the Unlimited-OCR v1/v2 models. Single-page and multi-page parsing, structured markdown output, macOS and Windows."
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: Unlimited OCR
+---
+
+import Downloads from '../../components/Downloads.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../components/url';
+import data from '../../generated/site.json';
+
+<section class="ct-bleed" aria-labelledby="why">
+<div class="ct-inner">
+<span class="ct-eyebrow">Why Unlimited OCR</span>
+<h2 id="why" class="ct-section-title">Real document OCR without a cloud account.</h2>
+<p class="ct-lead">Unlimited OCR runs the Baidu Unlimited-OCR models entirely on your machine.
+Scans, photos and PDFs become markdown — headings, tables, formulas and reading order — through a
+command line that composes with scripts, or a 4D class that returns the result as an object.</p>
+
+<div class="ct-stats">
+  <div class="ct-stat"><b>2</b><span>model generations: Unlimited-OCR v1 and v2</span></div>
+  <div class="ct-stat"><b>3</b><span>CLI commands for single pages, documents and batches</span></div>
+  <div class="ct-stat"><b>2</b><span>platforms: macOS universal and Windows x64</span></div>
+  <div class="ct-stat"><b>0</b><span>API keys, accounts or network calls at runtime</span></div>
+</div>
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('features/cli/')}>
+    <span class="ct-icon"><Icon name="terminal" /></span>
+    <h3>A scriptable CLI</h3>
+    <p><code>unlimitedocr2</code> parses one image, an ordered document or a batch folder, and emits
+    a versioned JSONL event stream other tools can consume.</p>
+  </a>
+  <a class="ct-card" href={href('features/component/')}>
+    <span class="ct-icon"><Icon name="cube" /></span>
+    <h3>A 4D component</h3>
+    <p><code>cs.UnlimitedOCR2.OCR</code> wraps the same engine: call <code>recognize</code> with an
+    image and get back text, markdown and per-page results.</p>
+  </a>
+  <a class="ct-card" href={href('features/models/')}>
+    <span class="ct-icon"><Icon name="database" /></span>
+    <h3>Your choice of model</h3>
+    <p>Pinned manifests for the fp16 v1 checkpoint and the mixed-Q4 v2 checkpoint, with documented
+    download and conversion from Hugging Face.</p>
+  </a>
+  <a class="ct-card" href={href('docs/classes/ocr/')}>
+    <span class="ct-icon"><Icon name="book" /></span>
+    <h3>Full documentation</h3>
+    <p>The OCR class reference, the model and licensing notes, and the design document are in the
+    docs section.</p>
+  </a>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="code">
+<div class="ct-inner">
+<span class="ct-eyebrow">Two ways to call it</span>
+<h2 id="code" class="ct-section-title">A shell pipeline, or a 4D object</h2>
+<p class="ct-lead">The CLI is a single self-contained executable — engine, tokenizer and Metal
+GPU backend compiled in. The component runs that same binary as a subprocess, so both paths
+produce identical output.</p>
+
+<div class="ct-compare">
+<div>
+<p class="ct-label">Command line</p>
+
+```sh
+unlimitedocr2 parse --image scan.png \
+  --model unlimited-ocr-v2-mixed-q4.uocr \
+  --tokenizer tokenizer-v2
+```
+
+<p class="ct-label" style="margin-top:1.5rem">JSONL on stdout</p>
+
+```json
+{"type":"request_started","request_id":"…"}
+{"type":"page_completed","page":1,"text":"…"}
+{"type":"document_completed","pages":1}
+{"type":"request_completed","ok":true}
+```
+
+</div>
+<div>
+<p class="ct-label">4D (<code>cs.UnlimitedOCR2.OCR</code>)</p>
+
+```4d
+var $tool : cs.UnlimitedOCR2.OCR
+$tool:=cs.UnlimitedOCR2.OCR.new()   // macOS; "Windows-x64" on Windows
+$result:=$tool.recognize("/documents/page-001.png";
+                         "/models/unlimited-ocr-v2-mixed-q4.uocr";
+                         "/models/tokenizer-v2")
+If ($result.ok)
+  // $result.value.document.markdown
+End if
+```
+
+</div>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed" aria-labelledby="trust">
+<div class="ct-inner ct-split">
+<div>
+<span class="ct-eyebrow">Ready to install</span>
+<h2 id="trust" class="ct-section-title">Signed for macOS and Windows</h2>
+<p class="ct-lead">Releases are built, tested, signed and published by the repository's own
+pipeline, from a recorded source commit. Model weights are never bundled — you download them
+from Hugging Face under their own licenses.</p>
+<ul class="ct-checks">
+  <li>macOS universal binary for Apple silicon and Intel.</li>
+  <li>Windows x64 build of the same CLI.</li>
+  <li>SHA-256 checksums and provenance published with every release.</li>
+  <li>MIT licensed component; upstream engine and models keep their own licenses.</li>
+</ul>
+<div class="ct-actions">
+  <a class="ct-btn ct-btn-primary" href={data.release}><Icon name="download" /> {data.releaseVersion ? `Download v${data.releaseVersion}` : 'Download the latest release'}</a>
+  <a class="ct-btn ct-btn-secondary" href={data.github}><Icon name="github" /> View on GitHub</a>
+</div>
+</div>
+<div>
+<img class="ct-shot" src={href('og.jpg')} width="1200" height="630" loading="lazy" decoding="async" alt="Abstract artwork: layered translucent document sheets with scanned text-like line patterns in teal on dark navy." />
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="start">
+<div class="ct-inner">
+<span class="ct-eyebrow">Get started</span>
+<h2 id="start" class="ct-section-title">Download, point at a model, parse</h2>
+<p class="ct-lead">Install the component through the 4D Dependency manager, or use the CLI
+anywhere. Then follow the CLI guide, the component page, or the model notes for weights and
+licensing.</p>
+<Downloads />
+</div>
+</section>

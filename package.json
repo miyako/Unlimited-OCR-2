@@ -1,8 +1,8 @@
 {
-  "name": "4d-component-template",
+  "name": "Unlimited-OCR-2",
   "version": "0.1.0",
   "private": true,
-  "description": "Deterministic UTF-8 greeting example",
+  "description": "Offline document OCR and structured page parsing via the bundled unlimitedocr2 CLI (Unlimited-OCR v1/v2, JSONL protocol)",
   "license": "MIT",
   "tool": {
     "platform": "macos",

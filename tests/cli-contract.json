@@ -2,9 +2,10 @@
   "schema": 1,
   "cases": [
     {"args": ["--version"], "exitCode": 0, "stdout": {"protocol": 1, "version": "$VERSION"}, "stderr": ""},
-    {"args": ["greet", "--name", "世界 café"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, 世界 café!"}, "stderr": ""},
-    {"args": ["greet", "--name", "quote\" slash\\\n"], "exitCode": 0, "stdout": {"protocol": 1, "message": "Hello, quote\" slash\\\n!"}, "stderr": ""},
-    {"args": ["greet", "--name", ""], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}},
-    {"args": ["unknown"], "exitCode": 2, "stdout": "", "stderr": {"protocol": 1, "error": {"code": "invalid_arguments", "message": "expected greet --name <non-empty UTF-8 name> or --version"}}}
+    {"args": ["--help"], "exitCode": 0, "stdoutPattern": "(?s).*Unlimited-OCR document parsing CLI.*", "stderr": ""},
+    {"args": ["parse"], "exitCode": 1, "stdout": "", "stderr": {"error": {"code": "invalid_arguments", "message": "parse requires --request or --image", "retryable": false}, "protocol": 1}},
+    {"args": ["inspect"], "exitCode": 1, "stdout": "", "stderr": {"error": {"code": "invalid_arguments", "message": "inspect requires --model-manifest", "retryable": false}, "protocol": 1}},
+    {"args": ["parse", "--model", "m.uocr", "--tokenizer", "tok", "--image", "x.png", "--backend", "tpu"], "exitCode": 1, "stdout": "", "stderr": {"error": {"code": "invalid_arguments", "message": "invalid --backend: tpu", "retryable": false}, "protocol": 1}},
+    {"args": ["unknown"], "exitCode": 1, "stdout": "", "stderr": {"error": {"code": "invalid_arguments", "message": "unexpected argument: unknown", "retryable": false}, "protocol": 1}}
   ]
 }

@@ -690,7 +690,7 @@ checked-in file, `windows-signing.yml` (**Windows signing canary**), is
 inherited verbatim and is not a release entry point: it is the manual
 `workflow_dispatch`-only probe the central signing service's enrollment
 automation requires, it grants no default permission, pins the central signer
-at `@8c4ca99…`, and is inert in a template-derived repository until its four
+at `@64b109d…`, and is inert in a template-derived repository until its four
 identity guards, concurrency group and CLI executable name are replaced with the
 destination's own values. The frozen identity in its evidence check comes from
 `github.repository` / `github.repository_id` in the workflow environment, so the
@@ -1042,7 +1042,7 @@ Build has no signing input.
 Windows signing stages only the native `Resources/bin/Windows/<cli>.exe`,
 passing the run-specific unsigned artifact ID and digest to
 `miyako/4d-windows-signing/.github/workflows/sign-windows.yml` pinned at
-`8c4ca99b3b7b373683a15901226d9bc28b86f972`. The central reusable workflow
+`64b109de5473650452815bffe045dc2006abfaf4`. The central reusable workflow
 enforces repository/workflow/event authorization before Azure login; no
 per-repository Azure secrets or direct caller OIDC are permitted. The template
 is currently not centrally authorized (the central policy authorizes Shadow

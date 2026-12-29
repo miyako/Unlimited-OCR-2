@@ -1,0 +1,25 @@
+{
+  "protocol": 1,
+  "request_id": "b5c23e5a-8d7f-4b17-9a15-8f9e11f0d001",
+  "operation": "stream_pages",
+  "model": {
+    "id": "unlimited-ocr-v2",
+    "path": "/models/unlimited-ocr-v2-mixed-q4.uocr",
+    "tokenizer": "/models/tokenizer-v2"
+  },
+  "options": {
+    "profile": "base",
+    "window_pages": 4,
+    "max_page_tokens": 4000,
+    "max_output_tokens": 0
+  },
+  "documents": [
+    {
+      "document_id": "document-001",
+      "pages": [
+        {"page_number": 1, "image": "/documents/document-001/page-001.png"},
+        {"page_number": 2, "image": "/documents/document-001/page-002.png"}
+      ]
+    }
+  ]
+}

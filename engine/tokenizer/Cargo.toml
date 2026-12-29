@@ -1,0 +1,22 @@
+[package]
+name = "uocr_tokenizer"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI wrapper around the Hugging Face tokenizers crate for unlimitedocr"
+license = "MIT"
+
+[lib]
+name = "uocr_tokenizer"
+crate-type = ["staticlib"]
+
+[dependencies]
+# esaxx_fast is intentionally off: its build script picks libc++ flags from the
+# host OS, which breaks windows-gnu cross builds. The pure-Rust esaxx path is
+# used instead; tokenization results are identical.
+tokenizers = { version = "0.23.2", default-features = false, features = ["onig"] }
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

@@ -72,7 +72,17 @@ class ContractTests:
         cls.addClassCleanup(scratch.cleanup)
         root = Path(scratch.name)
         source = root / "source"
-        shutil.copytree(original, source)
+        if cls.language == "cpp" and initialized:
+            # The C++ CLI builds the vendored engine/ tree via ../engine.
+            source.mkdir(parents=True)
+            shutil.copytree(original, source / "cli")
+            shutil.copytree(
+                ROOT / "engine", source / "engine",
+                ignore=shutil.ignore_patterns("target", "build", "*.o", "*.a"),
+            )
+            original = source / "cli"
+        else:
+            shutil.copytree(original, source)
         environment = os.environ.copy()
         executable_name += ".exe" if os.name == "nt" else ""
         execution_directory = root / "executables with spaces"
@@ -98,8 +108,9 @@ class ContractTests:
         else:
             build = root / "build"
             built_executable = build / executable_name
+            cmake_source = source / "cli" if (cls.language == "cpp" and initialized) else source
             commands = [
-                ["cmake", "-S", str(source), "-B", str(build),
+                ["cmake", "-S", str(cmake_source), "-B", str(build),
                  "-DCMAKE_BUILD_TYPE=Release",
                  *([] if os.name == "nt" else ["-DCMAKE_CXX_COMPILER=" + compiler]),
                  *(["-A", "x64"] if os.name == "nt" else [])],
@@ -132,63 +143,68 @@ class ContractTests:
     def test_version(self):
         self.assert_result(["--version"], 0, b'{"protocol":1,"version":"0.1.0"}\n', b"")
 
-    def test_name(self):
-        self.assertIn(" ", str(self.executable))
-        name = '😀 "quoted" \\backslash; \'$()\''
-        self.assert_result(
-            ["greet", "--name", name], 0,
-            json_line({"protocol": 1, "message": "Hello, " + name + "!"}), b"",
+    def assert_cli_error(self, arguments, status, code):
+        result = subprocess.run(
+            [os.fspath(self.executable), *arguments], capture_output=True, timeout=10
         )
+        self.assertEqual(result.returncode, status, result.stderr)
+        self.assertEqual(result.stdout, b"")
+        try:
+            payload = json.loads(result.stderr.decode("utf-8"))
+        except Exception:
+            self.fail("stderr is not a JSON error object: %r" % result.stderr)
+        self.assertEqual(payload.get("protocol"), 1)
+        self.assertEqual(payload.get("error", {}).get("code"), code)
 
-    def test_names(self):
-        names = [
-            "World", "two words", " ", " leading and trailing ",
-            "世界 café 😀", 'a"b\\c', "line\nbreak", "\t\r\b\f",
-            "".join(chr(value) for value in range(1, 32)),
-            "<>&/\u2028\u2029", "\u007f\u0080\u07ff\u0800\uffff\U0010ffff",
-            "--version", "$(echo not-executed); `echo nope`",
-        ]
-        for name in names:
-            with self.subTest(name=name):
-                self.assert_result(
-                    ["greet", "--name", name], 0,
-                    json_line({"protocol": 1, "message": "Hello, " + name + "!"}), b"",
-                )
+    def test_help(self):
+        result = subprocess.run(
+            [os.fspath(self.executable), "--help"], capture_output=True, timeout=10
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(b"Usage:", result.stdout)
+        self.assertEqual(result.stderr, b"")
 
     def test_invalid_arguments(self):
         cases = [
-            [], [""], ["unknown"], ["greet"], ["greet", "--name"],
-            ["greet", "--name", ""], ["greet", "World"],
-            ["greet", "--name=World"], ["greet", "--unknown", "World"],
-            ["greet", "--name", "World", "--name", "Again"],
-            ["greet", "--name", "World", "extra"],
-            ["--name", "World", "greet"], ["greet", "--version"],
-            ["--version", "extra"], ["--version", "--version"],
-            ["greet", "--name", "World", "--version"],
-            ["GREET", "--name", "World"], ["greet", "--Name", "World"],
+            [], [""], ["unknown"], ["greet", "--name", "x"],
+            ["parse"], ["parse", "--model", "m"], ["parse", "--request"],
+            ["parse", "--image", "x.png"],
+            ["parse-pages"], ["batch"], ["batch", "--input", "x"],
+            ["inspect"], ["--version", "extra"], ["--help", "extra"],
+            ["parse", "--model", "m", "--tokenizer", "t", "--image", "i",
+             "--profile", "bad"],
+            ["parse", "--model", "m", "--tokenizer", "t", "--image", "i",
+             "--backend", "tpu"],
+            ["parse", "--model", "m", "--tokenizer", "t", "--image", "i",
+             "--result-format", "xml"],
+            ["parse", "--model", "m", "--tokenizer", "t", "--image", "i",
+             "--model", "n"],
         ]
         for arguments in cases:
             with self.subTest(arguments=arguments):
-                self.assert_result(arguments, 2, b"", ERROR)
+                self.assert_cli_error(arguments, 1, "invalid_arguments")
 
-    @unittest.skipUnless(os.name == "posix", "raw byte arguments require POSIX")
-    def test_malformed_utf8(self):
-        malformed = [
-            b"\x80", b"\xff", b"\xc0\xaf", b"\xc1\xbf", b"\xc2",
-            b"\xe2\x82", b"\xe2(\xa1", b"\xe0\x80\x80", b"\xed\xa0\x80",
-            b"\xf0\x80\x80\x80", b"\xf4\x90\x80\x80", b"\xf5\x80\x80\x80",
-            b"\xf8\x88\x80\x80\x80", b"valid\xfe",
+    def test_missing_model_resources(self):
+        # Tokenizer resolution happens before model load; a nonexistent
+        # tokenizer must fail with TOKENIZER_ERROR after request events.
+        result = subprocess.run(
+            [os.fspath(self.executable), "parse",
+             "--model", "/nonexistent/model.uocr",
+             "--tokenizer", "/nonexistent/tokenizer",
+             "--image", "x.png"],
+            capture_output=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+        events = [
+            json.loads(line)
+            for line in result.stdout.decode("utf-8").splitlines() if line.strip()
         ]
-        for value in malformed:
-            for arguments in (
-                [b"greet", b"--name", value],
-                [value, b"--name", b"World"],
-                [b"greet", value, b"World"],
-                [b"--version", value],
-            ):
-                with self.subTest(arguments=arguments):
-                    self.assert_result(arguments, 2, b"", ERROR)
-
+        self.assertTrue(events)
+        self.assertEqual(events[0].get("event"), "request_started")
+        self.assertEqual(events[-1].get("event"), "request_completed")
+        self.assertEqual(events[-1].get("status"), "failed")
+        codes = [e.get("error", {}).get("code") for e in events if e.get("event") == "error"]
+        self.assertIn("TOKENIZER_ERROR", codes)
 
 class GoCLI(ContractTests, unittest.TestCase):
     language = "go"
