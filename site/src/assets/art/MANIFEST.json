@@ -1,6 +1,6 @@
 {
   "purpose": "Decorative art only (backgrounds and section illustrations). No product UI, text, brands or output: every product visual on the site comes from the plugin itself.",
-  "generated": "2026-12-28",
+  "generated": "2026-12-29",
   "service": "OpenRouter Image API",
   "images": [
     {
@@ -10,7 +10,7 @@
       "aspect_ratio": "21:9",
       "resolution": "2K",
       "post_processing": "PNG 3136x1344 converted to JPEG, resized to 2400 px wide",
-      "prompt": "Abstract wide background art: softly glowing translucent document pages floating in dark teal-navy space, faint luminous text-like line patterns drifting across them like scanned content being recognized, gentle teal and sea-green gradient light with a hint of indigo, subtle fine grain, lots of calm empty space on the left half, elegant and minimal, serene technological mood. No text, no letters, no numbers, no logos, no user interface, no readable words."
+      "prompt": "Abstract wide background art: a soft beam of violet light entering from the right and refracting through a translucent crystalline lens into a fan of fine indigo and lavender spectral ribbons, like scanned document lines being resolved into structured data, deep plum and midnight-navy background, generous calm empty space on the left half, elegant minimal, serene technological mood, subtle fine grain. No text, no letters, no numbers, no logos, no user interface, no readable words."
     },
     {
       "file": "models.jpg",
@@ -19,7 +19,7 @@
       "aspect_ratio": "4:3",
       "resolution": "1K",
       "post_processing": "PNG 1184x880 converted to JPEG",
-      "prompt": "Abstract illustration of stacked translucent glass slabs like document pages, each slab carrying soft glowing horizontal line patterns suggesting scanned text, arranged in a neat pile with one page lifted and glowing teal, on a deep dark navy background, minimal, elegant, generous negative space. No text, no letters, no numbers, no logos, no user interface."
+      "prompt": "Abstract illustration of a neat stack of thin translucent crystal slabs in violet and indigo tones, each slab etched with soft glowing horizontal line patterns suggesting scanned text, the top slab lifted and glowing lavender, arranged like layered model checkpoints, on a deep plum-navy background, minimal, elegant, generous negative space. No text, no letters, no numbers, no logos, no user interface, no readable words."
     },
     {
       "file": "cli.jpg",
@@ -28,7 +28,7 @@
       "aspect_ratio": "16:9",
       "resolution": "2K",
       "post_processing": "PNG 2736x1536 converted to JPEG, resized to 2400 px wide",
-      "prompt": "Abstract wide background art: a single document page dissolving into a flowing horizontal stream of glowing teal light ribbons and translucent scanned line patterns, like text being recognized and emitted as data, on a deep dark navy-teal background, gentle indigo accents, subtle fine grain, calm minimal composition with generous negative space. No text, no letters, no numbers, no logos, no user interface, no readable words."
+      "prompt": "Abstract wide background art: a single translucent page dissolving at its right edge into a horizontal flow of fine violet light threads and spectral line patterns, like recognized text streaming out as structured data, deep aubergine and indigo background, gentle magenta accents, subtle fine grain, calm minimal composition with generous negative space. No text, no letters, no numbers, no logos, no user interface, no readable words."
     },
     {
       "file": "component.jpg",
@@ -37,7 +37,7 @@
       "aspect_ratio": "4:3",
       "resolution": "1K",
       "post_processing": "PNG 1184x880 converted to JPEG",
-      "prompt": "Abstract illustration of translucent glass panels assembling into a neat structured block, like modular software components snapping together, one panel glowing soft teal while others stay deep navy, faint luminous scanned line patterns inside the panels suggesting document text, on a dark teal-navy background, minimal, elegant, generous negative space. No text, no letters, no numbers, no logos, no user interface."
+      "prompt": "Abstract illustration of small translucent crystal modules in violet and indigo assembling into a precise stacked structure, like modular software components snapping together, one module glowing soft lavender while others stay deep plum, faint luminous line patterns inside suggesting document text, on a dark plum-navy background, minimal, elegant, generous negative space. No text, no letters, no numbers, no logos, no user interface, no readable words."
     }
   ]
 }

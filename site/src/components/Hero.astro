@@ -13,8 +13,9 @@ import data from '../generated/site.json';
       <span class="ct-eyebrow">Unlimited OCR{data.releaseVersion ? ` ${data.releaseVersion}` : ''} · macOS and Windows</span>
       <h1 id="hero-title">Document OCR,<br /> <span>offline and scriptable.</span></h1>
       <p class="sub">
-        <code>unlimitedocr2</code> turns scans and page images into markdown on your own machine —
-        no cloud, no API key. The same engine is wrapped as the <code>OCR</code> class in a 4D
+        <code>unlimitedocr2</code> reads scans, photos and multi-page documents into structured
+        markdown on your own machine — no cloud, no API key. The Unlimited-OCR-2 v2 model handles
+        ordered documents; the same engine is wrapped as the <code>OCR</code> class in a 4D
         component, with a JSONL protocol that pipes cleanly between processes.
       </p>
       <div class="ct-actions">
@@ -32,8 +33,8 @@ import data from '../generated/site.json';
 
 <style>
   .hero {
-    color: #f4f5fb;
-    background: #101820;
+    color: #f4f3fb;
+    background: #14101f;
     overflow: hidden;
     padding-top: clamp(2.5rem, 6vw, 5rem);
     margin-top: -1.5rem;
@@ -53,7 +54,7 @@ import data from '../generated/site.json';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgb(12 20 26 / 0.92) 0%, rgb(12 20 26 / 0.6) 55%, rgb(12 20 26 / 0.25) 100%);
+    background: linear-gradient(90deg, rgb(18 14 30 / 0.92) 0%, rgb(18 14 30 / 0.6) 55%, rgb(18 14 30 / 0.25) 100%);
   }
   .grid {
     display: grid;
@@ -61,7 +62,7 @@ import data from '../generated/site.json';
     align-items: center;
     grid-template-columns: 1fr;
   }
-  .ct-eyebrow { color: #7dd3c0; }
+  .ct-eyebrow { color: #c4b5fd; }
   h1 {
     font-size: clamp(2.2rem, 5.2vw, 3.8rem);
     line-height: 1.05;
@@ -71,7 +72,7 @@ import data from '../generated/site.json';
     color: #ffffff;
   }
   h1 span {
-    background: linear-gradient(90deg, #7dd3c0, #a5b4fc);
+    background: linear-gradient(90deg, #c4b5fd, #818cf8);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
