@@ -17,7 +17,7 @@ converted `.uocr` file and a tokenizer directory (see `MODELS.md` and
 | --- | --- |
 | `recognize(imagePath, modelPath, tokenizerPath : Text) : Object` | `parse --image` JSONL events decoded into `result.value` |
 | `inspect(manifestPath : Text) : Object` | `inspect --model-manifest` model metadata decoded into `result.value` |
-| `version() : Object` | `{"protocol":1,"version":"21.0.0"}` decoded into `result.value` |
+| `version() : Object` | `{"protocol":1,"version":"21.0.1"}` decoded into `result.value` |
 
 All methods are synchronous, close stdin and enforce a 30-second process
 timeout. Success is `{ok:true, stdout:Text, stderr:Text, exitCode:0, value:Object}`.

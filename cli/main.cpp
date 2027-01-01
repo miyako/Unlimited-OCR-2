@@ -35,7 +35,7 @@ namespace {
 
 using uocrcli::ExitCode;
 
-const char* component_version = "21.0.0";
+const char* component_version = "21.0.1";
 
 constexpr const char* kUsage = R"(unlimitedocr2 — Unlimited-OCR document parsing CLI
 
