@@ -1,5 +1,12 @@
 # Unlimited-OCR-2
 
+## Approved 4D component migration
+
+- The root `Info.plist` is authoritative at `21.0.0`; its `CFBundleShortVersionString` and `CFBundleVersion` must match `template.json` and `package.json`.
+- Release archives use `<name>.4dbase/Contents/`, including `Contents/Info.plist`, `Contents/Resources/`, `Contents/Libraries/`, and `Contents/<name>.4DZ`. Source component folders retain their original project layout.
+- **Build** is the only release dispatch. Its `mode` input defaults to `patch`; the integrated bump job reads the plist, commits and pushes synchronized source, and preflight/build/publication use the resulting SHA and prefix-free tag. `bump-version.yml` is retired. Earlier text describing a separate Bump workflow or an old package layout is superseded by this contract.
+
+
 A 4D component (`cs.UnlimitedOCR2.OCR`) and standalone CLI (`unlimitedocr2`) for
 document OCR powered by the
 [masc-it/unlimitedocr.c](https://github.com/masc-it/unlimitedocr.c) native
@@ -48,7 +55,7 @@ UTF-8, LF on both systems:
 
 | Invocation | Status / stdout / stderr |
 | --- | --- |
-| `unlimitedocr2 --version` | 0 / `{"protocol":1,"version":"0.1.0"}` + LF / empty |
+| `unlimitedocr2 --version` | 0 / `{"protocol":1,"version":"21.0.0"}` + LF / empty |
 | `unlimitedocr2 --help` | 0 / usage text / empty |
 | `unlimitedocr2 parse` (missing `--request`/`--image`) | 1 / empty / `{"protocol":1,"error":{"code":"invalid_arguments",...}}` + LF |
 | Unknown command or invalid option value | 1 / empty / `{"protocol":1,"error":{"code":"invalid_arguments",...}}` + LF |
@@ -129,7 +136,7 @@ signing-secret setup.
 For host projects, `dependencies.json` pins the component without a `v` prefix:
 
 ```json
-{"Unlimited-OCR-2": {"github": "miyako/Unlimited-OCR-2", "tag": "0.1.0"}}
+{"Unlimited-OCR-2": {"github": "miyako/Unlimited-OCR-2", "tag": "21.0.0"}}
 ```
 
 Follow 4D dependencies keep their own numbering: LTS versions look like
