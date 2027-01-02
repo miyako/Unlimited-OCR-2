@@ -18,16 +18,44 @@ def git(root, *arguments):
                           capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
-def dispatch_source(root, env=None):
-    env = os.environ if env is None else env
+def branch_dispatch(root, env):
     ref, revision = env.get("GITHUB_REF", ""), env.get("GITHUB_SHA", "")
     if env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or not ref.startswith("refs/heads/"):
         raise ValueError("release actions require an explicitly selected branch dispatch")
     git(root, "check-ref-format", ref)
     if not re.fullmatch(r"[0-9a-f]{40}", revision, flags=re.ASCII):
         raise ValueError("dispatch requires a full normalized source SHA")
+    return ref, revision
+
+
+def dispatch_source(root, env=None):
+    env = os.environ if env is None else env
+    ref, revision = branch_dispatch(root, env)
     if git(root, "rev-parse", "HEAD") != revision:
         raise ValueError("checkout must match the immutable dispatch SHA")
+    if git(root, "status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("release source checkout must be clean, including the index")
+    return ref, revision
+
+
+def release_source(root, env, source_sha):
+    """Validate the checkout selected by the Build bump job.
+
+    GITHUB_SHA is a GitHub-protected default variable, so a step cannot replace
+    it with the commit the bump job just created. Build passes that commit
+    explicitly instead; it must descend from the immutable dispatch SHA.
+    """
+    ref, dispatched = branch_dispatch(root, env)
+    revision = dispatched if source_sha is None else source_sha
+    if not re.fullmatch(r"[0-9a-f]{40}", revision, flags=re.ASCII):
+        raise ValueError("release source requires a full normalized source SHA")
+    if revision != dispatched:
+        try:
+            git(root, "merge-base", "--is-ancestor", dispatched, revision)
+        except subprocess.CalledProcessError:
+            raise ValueError("release source must descend from the immutable dispatch SHA") from None
+    if git(root, "rev-parse", "HEAD") != revision:
+        raise ValueError("checkout must match the immutable release source SHA")
     if git(root, "status", "--porcelain", "--untracked-files=all"):
         raise ValueError("release source checkout must be clean, including the index")
     return ref, revision
@@ -71,9 +99,10 @@ def bump(root, repository, mode, env=None):
     return {**result, "source_sha": git(root, "rev-parse", "HEAD"), "branch": ref}
 
 
-def preflight(root, repository, env=None):
+def preflight(root, repository, env=None, source_sha=None):
+    env = os.environ if env is None else env
     require_main(env)
-    ref, revision = dispatch_source(root, env)
+    ref, revision = release_source(root, env, source_sha)
     config = configuration(Path(root).resolve(), repository)
     plan(root, config["version"], repository)
     remote = fetch_branch(root, ref)
@@ -92,12 +121,12 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--repository", required=True)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("preflight")
+    commands.add_parser("preflight").add_argument("--source-sha", default=None)
     commands.add_parser("bump").add_argument("--mode", choices=("patch", "minor", "major"), required=True)
     args = parser.parse_args()
     try:
         result = (bump(args.root, args.repository, args.mode) if args.command == "bump"
-                  else preflight(args.root, args.repository))
+                  else preflight(args.root, args.repository, source_sha=args.source_sha))
         if os.environ.get("GITHUB_OUTPUT"):
             with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
                 for key, value in result.items():

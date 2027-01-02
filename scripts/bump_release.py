@@ -208,6 +208,8 @@ def plan(root, version, repository=None):
             r'\.value\.version\s*[#=]\s*"(?P<version>[^"\r\n]+)"', required=True)
     literal("README.md", r"^\|[^\n]*`" + re.escape(config["cli"])
             + r" --version`[^\n]*" + protocol, required=True)
+    # The host dependency example pins the current component version.
+    literal("README.md", r'"tag":\s*"(?P<version>[^"\r\n]*)"')
     literal(component / "Documentation/Classes" / (feature + ".md"), protocol, required=True)
     # The independent Python CLI test also contains a literal --version response.
     literal("tests/test_cli.py", protocol, required=True)

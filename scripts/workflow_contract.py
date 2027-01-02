@@ -27,7 +27,7 @@ COMMANDS = {
     "scripts/build_cli.py": 'python scripts/build_cli.py --target "$CLI_TARGET" --language "$CLI_LANGUAGE"',
     "ci_config.py assemble": "python scripts/ci_config.py assemble",
     "ci_config.py download-tool4d": "python scripts/ci_config.py download-tool4d",
-    "release_source.py --repository": 'python scripts/release_source.py --repository "$GITHUB_REPOSITORY" preflight',
+    "release_source.py --repository": 'python scripts/release_source.py --repository "$GITHUB_REPOSITORY" preflight --source-sha "${{ needs.bump.outputs.source_sha }}"',
     "release_source.py": 'python scripts/release_source.py --repository "$GITHUB_REPOSITORY" bump --mode "$MODE"',
     "sign_release.py": "python scripts/sign_release.py policy --root .",
     "ci_config.py validate": 'python scripts/ci_config.py validate --release --tag "$RELEASE_TAG"',
@@ -451,8 +451,8 @@ def validate(root=ROOT):
         "windows_signing": "${{ steps.signing_policy.outputs.windows_signing }}"},
         "preflight outputs must identify the dispatch SHA/source version/policy")
     source = command(version, "release_source.py --repository")[1]
-    require(source.get("id") == "source" and source.get("env") == {"GH_TOKEN": "${{ github.token }}", "GITHUB_SHA": "${{ needs.bump.outputs.source_sha }}"},
-            "preflight must check authenticated remote availability")
+    require(source.get("id") == "source" and source.get("env") == {"GH_TOKEN": "${{ github.token }}"},
+            "preflight must check authenticated remote availability without overriding protected GITHUB_SHA")
     bump_job = build["jobs"]["bump"]
     bump_guard = bump_job["steps"][0]
     bump_guard_commands = [tokens for line in bump_guard.get("run", "").splitlines()
