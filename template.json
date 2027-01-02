@@ -6,6 +6,6 @@
   "cli": "unlimitedocr2",
   "language": "cpp",
   "feature": "Offline document OCR and structured page parsing via the bundled unlimitedocr2 CLI (Unlimited-OCR v1/v2, JSONL protocol)",
-  "version": "21.0.1",
+  "version": "21.0.2",
   "feature_class": "OCR"
 }

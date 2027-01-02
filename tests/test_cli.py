@@ -141,7 +141,7 @@ class ContractTests:
         self.assertEqual(result.stderr, stderr)
 
     def test_version(self):
-        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"21.0.1"}\n', b"")
+        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"21.0.2"}\n', b"")
 
     def assert_cli_error(self, arguments, status, code):
         result = subprocess.run(
